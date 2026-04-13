@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sentiment Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 AI Sentiment Analyzer</h1>
+            <p>Powered by Machine Learning • Type or speak your message</p>
+        </div>
+        
+        <div class="chat-container" id="chatContainer">
+            <div class="welcome-message">
+                <p>👋 Welcome! Send a message to analyze its sentiment using AI.</p>
+            </div>
+        </div>
+        
+        <div class="input-container">
+            <textarea id="messageInput" placeholder="Type your message here..." rows="1"></textarea>
+            <button id="voiceBtn" class="voice-btn" title="Click to speak">🎤</button>
+            <button id="sendBtn" class="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
