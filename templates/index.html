@@ -3,27 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Sentiment Analyzer</title>
+    <title>Emotions Detection</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🔍 AI Sentiment Analyzer</h1>
-            <p>Powered by Machine Learning • Type or speak your message</p>
-        </div>
-        
-        <div class="chat-container" id="chatContainer">
-            <div class="welcome-message">
-                <p>👋 Welcome! Send a message to analyze its sentiment using AI.</p>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn" id="newChatBtn">
+                    <span class="icon">➕</span>
+                    <span>New Chat</span>
+                </button>
+            </div>
+            
+            <div class="chat-history" id="chatHistory">
+                <div class="history-section">
+                    <h3>Today</h3>
+                    <div id="todayChats"></div>
+                </div>
+                <div class="history-section">
+                    <h3>Previous 7 Days</h3>
+                    <div id="weekChats"></div>
+                </div>
+                <div class="history-section">
+                    <h3>Older</h3>
+                    <div id="olderChats"></div>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <button class="clear-history-btn" id="clearHistoryBtn">
+                    <span class="icon">🗑️</span>
+                    <span>Clear History</span>
+                </button>
             </div>
         </div>
-        
-        <div class="input-container">
-            <textarea id="messageInput" placeholder="Type your message here..." rows="1"></textarea>
-            <button id="voiceBtn" class="voice-btn" title="Click to speak">🎤</button>
-            <button id="sendBtn" class="send-btn">Send</button>
+
+        <!-- Main Chat Area -->
+        <div class="main-container">
+            <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            
+            <div class="header">
+                <h1>🔍 AI Emotions Detection</h1>
+                <p>Powered by Machine Learning • Type or speak your message</p>
+            </div>
+            
+            <div class="chat-container" id="chatContainer">
+                <div class="welcome-message">
+                    <div class="welcome-icon">�</div>
+                    <h2>Welcome to AI Emotions Detection</h2>
+                    <p>Send a message to analyze its sentiment using machine learning.</p>
+                    <div class="features">
+                        <div class="feature">
+                            <span class="feature-icon">💬</span>
+                            <span>Text Analysis</span>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-icon">🎤</span>
+                            <span>Voice Input</span>
+                        </div>
+                        <div class="feature">
+                            <span class="feature-icon">📊</span>
+                            <span>Real-time Results</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="input-container">
+                <textarea id="messageInput" placeholder="Type your message here..." rows="1"></textarea>
+                <button id="voiceBtn" class="voice-btn" title="Click to speak">🎤</button>
+                <button id="sendBtn" class="send-btn">
+                    <span>↑</span>
+                </button>
+            </div>
         </div>
     </div>
 

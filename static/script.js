@@ -2,6 +2,14 @@ const messageInput = document.getElementById('messageInput');
 const sendBtn = document.getElementById('sendBtn');
 const voiceBtn = document.getElementById('voiceBtn');
 const chatContainer = document.getElementById('chatContainer');
+const newChatBtn = document.getElementById('newChatBtn');
+const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+const sidebarToggle = document.getElementById('sidebarToggle');
+const sidebar = document.getElementById('sidebar');
+
+// Chat history management
+let currentChatId = null;
+let chats = JSON.parse(localStorage.getItem('sentimentChats')) || [];
 
 // Speech Recognition Setup
 let recognition;
@@ -61,6 +69,165 @@ voiceBtn.addEventListener('click', () => {
     }
 });
 
+// Initialize
+function init() {
+    loadChatHistory();
+    if (chats.length > 0) {
+        loadChat(chats[0].id);
+    }
+}
+
+// Create new chat
+function createNewChat() {
+    const chatId = Date.now().toString();
+    currentChatId = chatId;
+    
+    const newChat = {
+        id: chatId,
+        title: 'New Chat',
+        messages: [],
+        timestamp: Date.now()
+    };
+    
+    chats.unshift(newChat);
+    saveChatHistory();
+    clearChatContainer();
+    loadChatHistory();
+}
+
+// Load chat
+function loadChat(chatId) {
+    currentChatId = chatId;
+    const chat = chats.find(c => c.id === chatId);
+    
+    if (!chat) return;
+    
+    clearChatContainer();
+    
+    chat.messages.forEach(msg => {
+        addMessage(msg.text, msg.sender, msg.isSentiment);
+    });
+    
+    // Update active state in sidebar
+    document.querySelectorAll('.history-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.dataset.chatId === chatId) {
+            item.classList.add('active');
+        }
+    });
+}
+
+// Save message to current chat
+function saveMessage(text, sender, isSentiment = false) {
+    if (!currentChatId) {
+        createNewChat();
+    }
+    
+    const chat = chats.find(c => c.id === currentChatId);
+    if (!chat) return;
+    
+    chat.messages.push({ text, sender, isSentiment, timestamp: Date.now() });
+    
+    // Update chat title with first user message
+    if (sender === 'user' && chat.messages.filter(m => m.sender === 'user').length === 1) {
+        chat.title = text.substring(0, 30) + (text.length > 30 ? '...' : '');
+    }
+    
+    chat.timestamp = Date.now();
+    saveChatHistory();
+    loadChatHistory();
+}
+
+// Save chat history to localStorage
+function saveChatHistory() {
+    localStorage.setItem('sentimentChats', JSON.stringify(chats));
+}
+
+// Load chat history to sidebar
+function loadChatHistory() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const weekAgo = new Date(today);
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    
+    const todayChats = document.getElementById('todayChats');
+    const weekChats = document.getElementById('weekChats');
+    const olderChats = document.getElementById('olderChats');
+    
+    todayChats.innerHTML = '';
+    weekChats.innerHTML = '';
+    olderChats.innerHTML = '';
+    
+    chats.forEach(chat => {
+        const chatDate = new Date(chat.timestamp);
+        chatDate.setHours(0, 0, 0, 0);
+        
+        const historyItem = createHistoryItem(chat);
+        
+        if (chatDate.getTime() === today.getTime()) {
+            todayChats.appendChild(historyItem);
+        } else if (chatDate >= weekAgo) {
+            weekChats.appendChild(historyItem);
+        } else {
+            olderChats.appendChild(historyItem);
+        }
+    });
+}
+
+// Create history item element
+function createHistoryItem(chat) {
+    const item = document.createElement('div');
+    item.className = 'history-item';
+    item.dataset.chatId = chat.id;
+    if (chat.id === currentChatId) {
+        item.classList.add('active');
+    }
+    
+    item.innerHTML = `
+        <span class="icon">💬</span>
+        <span class="title">${chat.title}</span>
+        <button class="delete-btn" onclick="deleteChat('${chat.id}', event)">✕</button>
+    `;
+    
+    item.addEventListener('click', () => loadChat(chat.id));
+    
+    return item;
+}
+
+// Delete chat
+function deleteChat(chatId, event) {
+    event.stopPropagation();
+    
+    chats = chats.filter(c => c.id !== chatId);
+    saveChatHistory();
+    
+    if (currentChatId === chatId) {
+        if (chats.length > 0) {
+            loadChat(chats[0].id);
+        } else {
+            createNewChat();
+        }
+    }
+    
+    loadChatHistory();
+}
+
+// Clear all history
+function clearAllHistory() {
+    if (confirm('Are you sure you want to clear all chat history?')) {
+        chats = [];
+        saveChatHistory();
+        createNewChat();
+        loadChatHistory();
+    }
+}
+
+// Clear chat container
+function clearChatContainer() {
+    chatContainer.innerHTML = '';
+}
+
 // Send message function
 async function sendMessage() {
     const text = messageInput.value.trim();
@@ -69,6 +236,7 @@ async function sendMessage() {
 
     // Add user message to chat
     addMessage(text, 'user');
+    saveMessage(text, 'user');
     
     // Clear input
     messageInput.value = '';
@@ -92,12 +260,15 @@ async function sendMessage() {
         if (response.ok) {
             // Add bot response
             addMessage(data.sentiment, 'bot', true);
+            saveMessage(data.sentiment, 'bot', true);
         } else {
             addMessage('Error: ' + (data.error || 'Something went wrong'), 'bot');
+            saveMessage('Error: ' + (data.error || 'Something went wrong'), 'bot');
         }
     } catch (error) {
         console.error('Error:', error);
         addMessage('Error: Could not connect to server', 'bot');
+        saveMessage('Error: Could not connect to server', 'bot');
     } finally {
         sendBtn.disabled = false;
         messageInput.focus();
@@ -115,6 +286,10 @@ function addMessage(text, sender, isSentiment = false) {
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${sender}`;
     
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    avatar.textContent = sender === 'user' ? '👤' : '🤖';
+    
     const contentDiv = document.createElement('div');
     contentDiv.className = 'message-content';
     
@@ -124,6 +299,7 @@ function addMessage(text, sender, isSentiment = false) {
         contentDiv.textContent = text;
     }
     
+    messageDiv.appendChild(avatar);
     messageDiv.appendChild(contentDiv);
     chatContainer.appendChild(messageDiv);
     
@@ -131,10 +307,9 @@ function addMessage(text, sender, isSentiment = false) {
     chatContainer.scrollTop = chatContainer.scrollHeight;
 }
 
-// Send button click
+// Event Listeners
 sendBtn.addEventListener('click', sendMessage);
 
-// Enter key to send (Shift+Enter for new line)
 messageInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
@@ -142,11 +317,18 @@ messageInput.addEventListener('keydown', (e) => {
     }
 });
 
-// Auto-resize textarea
 messageInput.addEventListener('input', function() {
     this.style.height = 'auto';
-    this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    this.style.height = Math.min(this.scrollHeight, 200) + 'px';
 });
 
-// Focus input on load
+newChatBtn.addEventListener('click', createNewChat);
+clearHistoryBtn.addEventListener('click', clearAllHistory);
+
+sidebarToggle.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+});
+
+// Initialize app
+init();
 messageInput.focus();
