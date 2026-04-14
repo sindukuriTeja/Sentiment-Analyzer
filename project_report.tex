@@ -1,8 +1,8 @@
-\documentclass[12pt,a4paper]{report}
+\documentclass[12pt,a4paper,oneside]{report}
 
 % Packages
 \usepackage[utf8]{inputenc}
-\usepackage[margin=1in]{geometry}
+\usepackage[left=1.5in,right=1in,top=1in,bottom=1in]{geometry}
 \usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{listings}
@@ -15,6 +15,8 @@
 \usepackage{longtable}
 \usepackage{amsmath}
 \usepackage{amssymb}
+\usepackage{setspace}
+\usepackage{parskip}
 
 % Hyperlink setup
 \hypersetup{
@@ -47,10 +49,30 @@
 \fancyhead[R]{\thepage}
 \fancyfoot[C]{Project Report - Sindukuri Teja}
 
-% Title formatting
+% Title formatting - each chapter on new page
 \titleformat{\chapter}[display]
-{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
-\titlespacing*{\chapter}{0pt}{-20pt}{40pt}
+{\normalfont\huge\bfseries\centering}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{50pt}{40pt}
+
+% Line spacing
+\onehalfspacing
+
+% Paragraph formatting
+\setlength{\parindent}{0.5in}
+\setlength{\parskip}{6pt}
+
+% Section formatting
+\titleformat{\section}
+{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+\titleformat{\subsection}
+{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+
+% Ensure chapters start on new page
+\let\oldchapter\chapter
+\renewcommand{\chapter}{\clearpage\oldchapter}
 
 \begin{document}
 
@@ -84,10 +106,12 @@
 \end{titlepage}
 
 % Abstract
+\clearpage
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
+\thispagestyle{plain}
 
-This project presents an AI-powered sentiment analysis web application that combines machine learning with a modern, user-friendly interface inspired by ChatGPT. The system analyzes text input to determine sentiment polarity (positive, negative, or neutral) using a trained Logistic Regression model with TF-IDF vectorization.
+\noindent This project presents an AI-powered sentiment analysis web application that combines machine learning with a modern, user-friendly interface inspired by ChatGPT. The system analyzes text input to determine sentiment polarity (positive, negative, or neutral) using a trained Logistic Regression model with TF-IDF vectorization.
 
 The application features a dark-themed, responsive web interface built with Flask, HTML5, CSS3, and JavaScript. Key innovations include voice-to-text input using the Web Speech API, persistent chat history stored locally in the browser, and real-time sentiment classification. The system achieves high accuracy in sentiment detection through comprehensive text preprocessing and feature extraction techniques.
 
@@ -103,16 +127,23 @@ The project demonstrates the practical application of natural language processin
 \end{itemize}
 
 % Table of Contents
+\clearpage
 \tableofcontents
+
+\clearpage
 \listoffigures
+
+\clearpage
 \listoftables
 
 % Chapter 1: Introduction
+\clearpage
 \chapter{Introduction}
+\thispagestyle{plain}
 
 \section{Background}
 
-In the digital age, understanding public opinion and sentiment has become crucial for businesses, researchers, and organizations. With the exponential growth of user-generated content on social media, review platforms, and communication channels, manual analysis of sentiment is no longer feasible. Sentiment analysis, also known as opinion mining, has emerged as a vital tool in natural language processing (NLP) to automatically determine the emotional tone behind text data.
+\noindent In the digital age, understanding public opinion and sentiment has become crucial for businesses, researchers, and organizations. With the exponential growth of user-generated content on social media, review platforms, and communication channels, manual analysis of sentiment is no longer feasible. Sentiment analysis, also known as opinion mining, has emerged as a vital tool in natural language processing (NLP) to automatically determine the emotional tone behind text data.
 
 The rise of conversational AI interfaces, particularly ChatGPT, has set new standards for user experience in AI applications. Users now expect intuitive, responsive, and visually appealing interfaces that make complex AI capabilities accessible to non-technical users.
 
@@ -170,11 +201,13 @@ This project encompasses:
 \end{itemize}
 
 % Chapter 2: Literature Review
+\clearpage
 \chapter{Literature Review}
+\thispagestyle{plain}
 
 \section{Sentiment Analysis Overview}
 
-Sentiment analysis is a subfield of natural language processing that focuses on identifying and extracting subjective information from text. Research by Pang and Lee (2008) \cite{pang2008} established foundational approaches to sentiment classification, demonstrating that machine learning methods could effectively categorize text by sentiment polarity.
+\noindent Sentiment analysis is a subfield of natural language processing that focuses on identifying and extracting subjective information from text. Research by Pang and Lee (2008) \cite{pang2008} established foundational approaches to sentiment classification, demonstrating that machine learning methods could effectively categorize text by sentiment polarity.
 
 Liu (2012) \cite{liu2012} defined sentiment analysis as ``the computational study of people's opinions, sentiments, emotions, and attitudes.'' The field has evolved from simple polarity detection to complex emotion recognition and aspect-based sentiment analysis.
 
@@ -231,11 +264,13 @@ The success of ChatGPT (OpenAI, 2022) \cite{openai2022} has established new para
 \end{itemize}
 
 % Chapter 3: Methodology
+\clearpage
 \chapter{Methodology}
+\thispagestyle{plain}
 
 \section{System Architecture}
 
-The application follows a client-server architecture with three main components as shown in Figure \ref{fig:architecture}.
+\noindent The application follows a client-server architecture with three main components as shown in Figure \ref{fig:architecture}.
 
 \begin{figure}[h]
 \centering
@@ -280,7 +315,7 @@ The application follows a client-server architecture with three main components 
     \item \textbf{Whitespace Normalization}: Remove extra spaces and trim
 \end{enumerate}
 
-\begin{lstlisting}[language=Python, caption=Text Preprocessing Function]
+\begin{lstlisting}[language=Python, caption=Text Preprocessing Function, captionpos=b]
 def clean_text(text):
     text = text.lower()
     text = re.sub(r'http\S+|www\S+|https\S+', '', text)
@@ -375,7 +410,9 @@ Logistic Regression was chosen for the following reasons:
 
 
 % Chapter 4: Implementation
+\clearpage
 \chapter{Implementation / Work Done}
+\thispagestyle{plain}
 
 \section{Machine Learning Model}
 
@@ -424,7 +461,7 @@ Logistic Regression was chosen for the following reasons:
 
 \subsection{Flask Application Structure}
 
-\begin{lstlisting}[language=Python, caption=Flask Application]
+\begin{lstlisting}[language=Python, caption=Flask Application, captionpos=b]
 from flask import Flask, render_template, request, jsonify
 from sentiment_analyzer import predict_sentiment
 
@@ -537,7 +574,9 @@ async function sendMessage() {
 \end{enumerate}
 
 % Chapter 5: Results and Analysis
+\clearpage
 \chapter{Results / Analysis}
+\thispagestyle{plain}
 
 \section{Model Performance Metrics}
 
@@ -631,7 +670,9 @@ Chat History & Multiple msgs & Saved/loaded & \checkmark Pass \\ \bottomrule
 \end{table}
 
 % Chapter 6: Discussion
+\clearpage
 \chapter{Discussion}
+\thispagestyle{plain}
 
 \section{Strengths of the System}
 
@@ -726,9 +767,11 @@ Chat History & Multiple msgs & Saved/loaded & \checkmark Pass \\ \bottomrule
 \end{itemize}
 
 % Chapter 7: Conclusion
+\clearpage
 \chapter{Conclusion}
+\thispagestyle{plain}
 
-This project successfully demonstrates the integration of machine learning with modern web technologies to create an accessible, user-friendly sentiment analysis application. The system achieves its primary objectives of providing accurate sentiment classification through a ChatGPT-inspired interface with innovative features like voice input and persistent chat history.
+\noindent This project successfully demonstrates the integration of machine learning with modern web technologies to create an accessible, user-friendly sentiment analysis application. The system achieves its primary objectives of providing accurate sentiment classification through a ChatGPT-inspired interface with innovative features like voice input and persistent chat history.
 
 \section{Key Accomplishments}
 
@@ -766,7 +809,9 @@ This project provided valuable experience in:
 \end{itemize}
 
 % Chapter 8: Future Scope
+\clearpage
 \chapter{Future Scope}
+\thispagestyle{plain}
 
 \section{Potential Enhancements}
 
@@ -862,7 +907,9 @@ This project provided valuable experience in:
 \end{enumerate}
 
 % References
+\clearpage
 \begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{References}
 
 \bibitem{pang2008}
 Pang, B., \& Lee, L. (2008). Opinion Mining and Sentiment Analysis. \textit{Foundations and Trends in Information Retrieval}, 2(1-2), 1-135.
@@ -894,9 +941,11 @@ OpenAI. (2022). ChatGPT: Optimizing Language Models for Dialogue. Retrieved from
 \end{thebibliography}
 
 % Appendices
+\clearpage
 \appendix
 
 \chapter{Source Code Structure}
+\thispagestyle{plain}
 
 \section{File Listing}
 
@@ -918,7 +967,9 @@ Sentiment-Analyzer/
 └── .git/                           # Version control
 \end{verbatim}
 
+\clearpage
 \chapter{API Documentation}
+\thispagestyle{plain}
 
 \section{Endpoints}
 
@@ -950,7 +1001,9 @@ Analyzes sentiment of provided text.
 }
 \end{lstlisting}
 
+\clearpage
 \chapter{Installation Guide}
+\thispagestyle{plain}
 
 \section{System Requirements}
 
